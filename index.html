@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פייגי בריזל - אבחון גרפולוגי פרימיום</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- הוספת הספרייה של EmailJS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Heebo:wght@300;500;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #c5a059;
+            --bg-light: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: var(--bg-light);
+            overflow-x: hidden;
+            color: #1e293b;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("https://www.transparenttextures.com/patterns/pinstriped-suit.png");
+            opacity: 0.03;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .header-visual {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #3b82f6 100%);
+            height: 160px;
+            position: relative;
+        }
+
+        .header-visual::after {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 40px;
+            background: var(--bg-light);
+            clip-path: polygon(0 100%, 100% 100%, 100% 0);
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            margin-top: -80px;
+            padding: 30px 60px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border-bottom: 5px solid var(--accent);
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .section-separator {
+            display: flex;
+            align-items: center;
+            margin: 60px 0 25px;
+        }
+
+        .section-tag {
+            background: var(--primary);
+            color: white;
+            padding: 8px 25px;
+            font-weight: 700;
+            border-radius: 0 20px 20px 0;
+            box-shadow: 4px 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .grid-item {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid #f1f5f9;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .grid-item:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.07);
+            border-color: var(--secondary);
+        }
+
+        .reveal-box {
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.5s ease-in-out;
+            opacity: 0;
+        }
+
+        .reveal-box.open {
+            max-height: 800px;
+            opacity: 1;
+            margin-top: 25px;
+        }
+
+        .article-card {
+            background: white;
+            border-right: 6px solid var(--accent);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+
+        .contact-section {
+            background: #0f172a;
+            border-radius: 40px;
+            padding: 50px;
+            margin-top: 80px;
+        }
+
+        .contact-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .contact-input:focus {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-glow {
+            background: linear-gradient(45deg, var(--accent), #e2bc7a);
+            color: #1e293b;
+            font-weight: 800;
+            width: 100%;
+            padding: 18px;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        .whatsapp-btn {
+            background: #25d366;
+            color: white;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 18px;
+            border-radius: 12px;
+            font-weight: 800;
+            margin-top: 15px;
+            text-decoration: none;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        [data-reveal] {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: 0.6s ease-out;
+        }
+
+        [data-reveal].visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-visual"></div>
+
+    <div class="text-center">
+        <div class="main-card">
+            <h1 class="text-4xl font-extrabold text-blue-900" style="font-family: 'Heebo';">פייגי בריזל</h1>
+            <div class="h-1 w-20 bg-accent mx-auto my-3"></div>
+            <p class="text-gray-500 font-bold uppercase text-sm tracking-widest">מכון מקצועי לגרפולוגיה ואבחון</p>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-6 max-w-5xl mt-12 pb-32">
+        
+        <!-- שורת מאמרים -->
+        <div class="section-separator" data-reveal>
+            <div class="section-tag">מאמרים מקצועיים</div>
+            <div class="h-px bg-gray-200 flex-grow mr-4"></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6" data-reveal>
+            <div onclick="toggleArt('art1', 'articles')" class="grid-item">
+                <div class="text-3xl mb-2">📜</div>
+                <span class="font-bold">תורת הכתב</span>
+            </div>
+            <div onclick="toggleArt('art2', 'articles')" class="grid-item">
+                <div class="text-3xl mb-2">✒️</div>
+                <span class="font-bold">דינמיקת הקו</span>
+            </div>
+            <div onclick="toggleArt('art3', 'articles')" class="grid-item">
+                <div class="text-3xl mb-2">💡</div>
+                <span class="font-bold">אינטליגנציה</span>
+            </div>
+            <div onclick="toggleArt('art4', 'articles')" class="grid-item">
+                <div class="text-3xl mb-2">🔐</div>
+                <span class="font-bold">סוד החתימה</span>
+            </div>
+        </div>
+        <div id="articles-display" class="reveal-box"></div>
+
+        <!-- שורת קורסים -->
+        <div class="section-separator" data-reveal>
+            <div class="section-tag">קורסים והכשרות</div>
+            <div class="h-px bg-gray-200 flex-grow mr-4"></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6" data-reveal>
+            <div onclick="toggleArt('crs1', 'courses')" class="grid-item">
+                <div class="text-3xl mb-2">🎓</div>
+                <span class="font-bold">קורס יסודות</span>
+            </div>
+            <div onclick="toggleArt('crs2', 'courses')" class="grid-item">
+                <div class="text-3xl mb-2">🧸</div>
+                <span class="font-bold">ציורי ילדים</span>
+            </div>
+            <div onclick="toggleArt('crs3', 'courses')" class="grid-item">
+                <div class="text-3xl mb-2">🌟</div>
+                <span class="font-bold">התמחות</span>
+            </div>
+            <div onclick="toggleArt('crs4', 'courses')" class="grid-item">
+                <div class="text-3xl mb-2">📖</div>
+                <span class="font-bold">ניתוח מעמיק</span>
+            </div>
+        </div>
+        <div id="courses-display" class="reveal-box"></div>
+
+        <!-- שורת אבחונים -->
+        <div class="section-separator" data-reveal>
+            <div class="section-tag">שירותי אבחון</div>
+            <div class="h-px bg-gray-200 flex-grow mr-4"></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6" data-reveal>
+            <div onclick="toggleArt('diag1', 'diags')" class="grid-item">
+                <div class="text-3xl mb-2">👔</div>
+                <span class="font-bold">תעסוקתי</span>
+            </div>
+            <div onclick="toggleArt('diag2', 'diags')" class="grid-item">
+                <div class="text-3xl mb-2">🧘</div>
+                <span class="font-bold">אישיותי</span>
+            </div>
+            <div onclick="toggleArt('diag3', 'diags')" class="grid-item">
+                <div class="text-3xl mb-2">💍</div>
+                <span class="font-bold">זוגיות</span>
+            </div>
+            <div onclick="toggleArt('diag4', 'diags')" class="grid-item">
+                <div class="text-3xl mb-2">🏠</div>
+                <span class="font-bold">הכוונה הורית</span>
+            </div>
+        </div>
+        <div id="diags-display" class="reveal-box"></div>
+
+        <!-- שורת סדנאות -->
+        <div class="section-separator" data-reveal>
+            <div class="section-tag">סדנאות ואירועים</div>
+            <div class="h-px bg-gray-200 flex-grow mr-4"></div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6" data-reveal>
+            <div onclick="toggleArt('ws1', 'workshops')" class="grid-item">
+                <div class="text-3xl mb-2">🎉</div>
+                <span class="font-bold">ערבי נשים</span>
+            </div>
+            <div onclick="toggleArt('ws2', 'workshops')" class="grid-item">
+                <div class="text-3xl mb-2">🏢</div>
+                <span class="font-bold">ימי גיבוש</span>
+            </div>
+            <div onclick="toggleArt('ws3', 'workshops')" class="grid-item">
+                <div class="text-3xl mb-2">☕</div>
+                <span class="font-bold">חוגי בית</span>
+            </div>
+            <div onclick="toggleArt('ws4', 'workshops')" class="grid-item">
+                <div class="text-3xl mb-2">🎤</div>
+                <span class="font-bold">הרצאות אורח</span>
+            </div>
+        </div>
+        <div id="workshops-display" class="reveal-box"></div>
+
+        <!-- טופס צור קשר -->
+        <div class="contact-section shadow-2xl" data-reveal id="contact">
+            <div class="flex flex-col md:flex-row gap-12 items-center">
+                <div class="md:w-1/2 text-white">
+                    <h2 class="text-4xl font-black mb-6" style="font-family: 'Heebo';">נשארות בקשר.</h2>
+                    <p class="text-blue-200 text-lg mb-8">אני כאן לכל שאלה, התייעצות או תיאום אבחון. השאירי פרטים ואחזור אלייך בהקדם.</p>
+                    <div class="flex items-center gap-4 text-accent font-bold">
+                        <span class="text-2xl">📧</span>
+                        <span class="text-xl">a9285666@gmail.com</span>
+                    </div>
+                </div>
+                <div class="md:w-1/2 w-full">
+                    <form id="main-contact-form" class="space-y-4">
+                        <input type="text" id="user_name" placeholder="שם מלא" required class="contact-input">
+                        <input type="tel" id="user_phone" placeholder="מספר טלפון" required class="contact-input">
+                        <textarea id="user_msg" placeholder="מה תרצי לדעת?" rows="4" required class="contact-input"></textarea>
+                        
+                        <button type="submit" id="submit-btn" class="btn-glow shadow-lg active:scale-95 transition-all">
+                            שלח הודעה
+                        </button>
+                        
+                        <a id="wa-backup" href="#" target="_blank" class="whatsapp-btn shadow-lg">
+                            <span>שלחי לי הודעת וואטסאפ במקום</span>
+                            <span class="text-2xl">💬</span>
+                        </a>
+
+                        <div id="msg-status" class="hidden p-4 rounded-lg text-center font-bold mt-4"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-12 bg-white border-t text-center text-gray-400">
+        <p>פייגי בריזל — אבחון גרפולוגי מקצועי ומדויק</p>
+    </footer>
+
+    <script>
+        // אתחול EmailJS - לעדכן את ה-Public Key שלך כאן בבוא העת
+        (function() {
+            emailjs.init(""); // השאירי ריק לעת עתה או שימי כאן Public Key אם יצרת
+        })();
+
+        const content = {
+            'art1': { t: 'סודות הכתב', b: 'כתב היד הוא הראי הישיר של תת המודע. כל קו ולחץ מספרים סיפור שלם.' },
+            'art2': { t: 'דינמיקת הקו', b: 'איך המהירות והזרימה בכתב היד מעידים על תפקודנו תחת לחץ וקצב העבודה שלנו.' },
+            'art3': { t: 'אינטליגנציה בכתב', b: 'גילוי פוטנציאל שכלי, חשיבה אנליטית ויכולות למידה דרך ניתוח גרפולוגי מקיף.' },
+            'art4': { t: 'סוד החתימה', b: 'החתימה היא הייצוג החברתי שלנו. גלו מה המסר שאתם מעבירים לעולם ומה אתם מסתירים.' },
+            'ws1': { t: 'ערבי נשים', b: 'ערב חווייתי המשלב צחוק, גילויים ותובנות על המשתתפות דרך הכתב.' },
+            'ws2': { t: 'ימי גיבוש', b: 'פעילות מעצימה לצוותים שחושפת את הכוחות של כל עובד.' },
+            'ws3': { t: 'חוגי בית', b: 'מפגש אינטימי ומעמיק אצלכן בסלון.' },
+            'ws4': { t: 'הרצאות אורח', b: 'הרצאות מרתקות לכנסים ומוסדות.' }
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+
+        function toggleArt(id, section) {
+            const area = document.getElementById(section + '-display');
+            const data = content[id] || { t: 'בשלבי עריכה', b: 'התוכן יעלה בקרוב מאוד לאתר.' };
+            
+            if (area.classList.contains('open') && area.getAttribute('data-id') === id) {
+                area.classList.remove('open'); return;
+            }
+
+            document.querySelectorAll('.reveal-box').forEach(box => {
+                if (box.id !== section + '-display') box.classList.remove('open');
+            });
+
+            area.innerHTML = `<div class="article-card relative">
+                <button onclick="this.closest('.reveal-box').classList.remove('open')" class="absolute top-4 left-4 text-gray-400 hover:text-accent">✕</button>
+                <h3 class="text-2xl font-black text-blue-900 mb-4">${data.t}</h3>
+                <p class="text-gray-600 leading-relaxed text-lg">${data.b}</p>
+            </div>`;
+            area.setAttribute('data-id', id);
+            area.classList.add('open');
+            setTimeout(() => area.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+        }
+
+        const form = document.getElementById('main-contact-form');
+        const status = document.getElementById('msg-status');
+        const waBtn = document.getElementById('wa-backup');
+        const sBtn = document.getElementById('submit-btn');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            sBtn.disabled = true;
+            sBtn.innerText = "שולח...";
+
+            const name = document.getElementById('user_name').value;
+            const phone = document.getElementById('user_phone').value;
+            const msg = document.getElementById('user_msg').value;
+
+            // נסיון שליחה במייל (נשתמש בגיבוי וואטסאפ במידה ואין עדיין EmailJS מוגדר)
+            try {
+                // אם הוגדר EmailJS, הוא ישלח כאן. כרגע זה יפול ל-catch ויציע וואטסאפ.
+                if(emailjs._publicKey) {
+                    await emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", {
+                        from_name: name,
+                        phone_number: phone,
+                        message: msg,
+                        to_email: "a9285666@gmail.com"
+                    });
+                    
+                    status.innerText = "ההודעה נשלחה בהצלחה!";
+                    status.className = "p-4 rounded-lg text-center font-bold mt-4 bg-green-100 text-green-800 block";
+                    form.reset();
+                    sBtn.innerText = "נשלח!";
+                } else {
+                    throw new Error("No Email Provider Configured");
+                }
+
+            } catch(err) {
+                // אם אין מייל מוגדר - מציעים מיד את הוואטסאפ כברירת מחדל בטוחה
+                const waNum = "972500000000"; // עדכני למספר שלך
+                const waText = encodeURIComponent(`היי פייגי, אני פונה מהאתר:\nשם: ${name}\nטלפון: ${phone}\nהודעה: ${msg}`);
+                waBtn.href = `https://wa.me/${waNum}?text=${waText}`;
+                
+                status.innerText = "מעבר לשליחה מהירה בוואטסאפ...";
+                status.className = "p-4 rounded-lg text-center font-bold mt-4 bg-blue-100 text-blue-800 block";
+                
+                waBtn.style.display = "flex";
+                sBtn.innerText = "שלח בוואטסאפ";
+                sBtn.disabled = false;
+                
+                // פתיחה אוטומטית של וואטסאפ
+                window.open(waBtn.href, '_blank');
+            }
+        };
+    </script>
+</body>
+</html>
